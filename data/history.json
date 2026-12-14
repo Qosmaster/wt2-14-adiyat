@@ -1,0 +1,111 @@
+[
+  {
+    "id": "f40376cf-1448-4fa0-b27a-61066a0e639e",
+    "input": {
+      "weight": 78,
+      "height": 178,
+      "age": 21
+    },
+    "result": {
+      "bmi": 24.6,
+      "category": "normal",
+      "label": "Normal weight",
+      "healthyWeightKg": {
+        "min": 58.6,
+        "max": 78.9
+      }
+    },
+    "createdAt": "2026-12-14T23:04:41.046Z"
+  },
+  {
+    "id": "61ffebe7-4c0a-48ad-a16b-311fdd3fb666",
+    "input": {
+      "weight": 70,
+      "height": 175,
+      "age": 20
+    },
+    "result": {
+      "bmi": 22.9,
+      "category": "normal",
+      "label": "Normal weight",
+      "healthyWeightKg": {
+        "min": 56.7,
+        "max": 76.3
+      }
+    },
+    "createdAt": "2026-12-14T23:02:51.615Z"
+  },
+  {
+    "id": "3cdb2848-98ce-4ca9-9832-a2932c6cad8b",
+    "input": {
+      "weight": 55,
+      "height": 175,
+      "age": 21
+    },
+    "result": {
+      "bmi": 18,
+      "category": "underweight",
+      "label": "Underweight",
+      "healthyWeightKg": {
+        "min": 56.7,
+        "max": 76.3
+      }
+    },
+    "createdAt": "2026-12-14T22:59:00.490Z"
+  },
+  {
+    "id": "f62add7a-cdb5-4ef8-ad40-6aa24c275e66",
+    "input": {
+      "weight": 75,
+      "height": 180,
+      "age": 22
+    },
+    "result": {
+      "bmi": 23.1,
+      "category": "normal",
+      "label": "Normal weight",
+      "healthyWeightKg": {
+        "min": 59.9,
+        "max": 80.7
+      }
+    },
+    "createdAt": "2026-12-14T22:58:52.759Z"
+  },
+  {
+    "id": "8003ce11-fdf4-4243-85a2-b23eac031918",
+    "input": {
+      "weight": 75,
+      "height": 180,
+      "age": 22
+    },
+    "result": {
+      "bmi": 23.1,
+      "category": "normal",
+      "label": "Normal weight",
+      "healthyWeightKg": {
+        "min": 59.9,
+        "max": 80.7
+      }
+    },
+    "createdAt": "2026-12-14T22:58:49.621Z"
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "note": "Seed record — Adiyat Smagul (Student ID: 251597)",
+    "input": {
+      "weight": 70,
+      "height": 175,
+      "age": 19
+    },
+    "result": {
+      "bmi": 22.9,
+      "category": "normal",
+      "label": "Normal weight",
+      "healthyWeightKg": {
+        "min": 56.7,
+        "max": 76.3
+      }
+    },
+    "createdAt": "2026-09-12T10:00:00.000Z"
+  }
+]
