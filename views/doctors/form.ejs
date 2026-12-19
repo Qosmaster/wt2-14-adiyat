@@ -1,0 +1,117 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <h1><%= mode === 'edit' ? 'Edit Doctor' : 'Add New Doctor' %></h1>
+
+  <% if (errors && Object.keys(errors).length > 0) { %>
+    <div class="alert alert-error">
+      <strong>Please fix the following errors:</strong>
+      <ul>
+        <% for (const msg of Object.values(errors)) { %>
+          <li><%= msg %></li>
+        <% } %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form method="POST" action="<%= action %>" class="form-stack">
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input
+        type="text"
+        id="fullName"
+        name="fullName"
+        required
+        minlength="2"
+        maxlength="120"
+        value="<%= values.fullName || '' %>"
+      >
+      <% if (errors.fullName) { %><span class="field-error"><%= errors.fullName %></span><% } %>
+    </div>
+
+    <div class="field">
+      <label for="specialty">Specialty</label>
+      <select id="specialty" name="specialty" required>
+        <option value="">Select specialty...</option>
+        <% for (const spec of specialties) { %>
+          <option value="<%= spec %>" <%= values.specialty === spec ? 'selected' : '' %>><%= spec %></option>
+        <% } %>
+      </select>
+      <% if (errors.specialty) { %><span class="field-error"><%= errors.specialty %></span><% } %>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="experienceYears">Experience (years)</label>
+        <input
+          type="number"
+          id="experienceYears"
+          name="experienceYears"
+          required
+          min="0"
+          max="60"
+          step="1"
+          value="<%= values.experienceYears !== undefined ? values.experienceYears : '' %>"
+        >
+        <% if (errors.experienceYears) { %><span class="field-error"><%= errors.experienceYears %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="room">Room</label>
+        <input
+          type="text"
+          id="room"
+          name="room"
+          required
+          minlength="1"
+          maxlength="20"
+          value="<%= values.room || '' %>"
+          placeholder="e.g. 205"
+        >
+        <% if (errors.room) { %><span class="field-error"><%= errors.room %></span><% } %>
+      </div>
+
+      <div class="field">
+        <label for="slotMinutes">Slot Length (minutes)</label>
+        <input
+          type="number"
+          id="slotMinutes"
+          name="slotMinutes"
+          required
+          min="10"
+          max="60"
+          step="1"
+          value="<%= values.slotMinutes !== undefined ? values.slotMinutes : '' %>"
+        >
+        <% if (errors.slotMinutes) { %><span class="field-error"><%= errors.slotMinutes %></span><% } %>
+      </div>
+    </div>
+
+    <fieldset class="field">
+      <legend>Working Days</legend>
+      <div class="checkbox-group">
+        <% const selectedDays = Array.isArray(values.workingDays) ? values.workingDays : []; %>
+        <% for (const day of weekdays) { %>
+          <label class="checkbox-item" for="day-<%= day %>">
+            <input
+              type="checkbox"
+              id="day-<%= day %>"
+              name="workingDays"
+              value="<%= day %>"
+              <%= selectedDays.includes(day) ? 'checked' : '' %>
+            >
+            <span><%= day.toUpperCase() %></span>
+          </label>
+        <% } %>
+      </div>
+      <% if (errors.workingDays) { %><span class="field-error"><%= errors.workingDays %></span><% } %>
+    </fieldset>
+
+    <div class="btn-row">
+      <button type="submit" class="btn"><%= mode === 'edit' ? 'Save Changes' : 'Create Doctor' %></button>
+      <a class="btn btn-secondary" href="/doctors">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

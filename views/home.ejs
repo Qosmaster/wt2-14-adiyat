@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <h1>Clinic Appointments Portal</h1>
+  <p class="subtitle">
+    Manage clinic doctors, consultation rooms, weekly schedules, and calculate patient BMI using Express 5 and MVC architecture.
+  </p>
+
+  <div class="grid-links">
+    <a class="link-card" href="/doctors">
+      <h2>Doctors Directory</h2>
+      <p>Browse, search, filter by specialty, sort, add, edit, and remove doctors.</p>
+    </a>
+    <a class="link-card" href="/doctors/new">
+      <h2>Add New Doctor</h2>
+      <p>Register a doctor with unique room validation and weekly slot schedule.</p>
+    </a>
+    <a class="link-card" href="/calculator">
+      <h2>BMI Calculator</h2>
+      <p>Calculate Body Mass Index, WHO category, and healthy weight range.</p>
+    </a>
+    <a class="link-card" href="/api/doctors">
+      <h2>JSON API</h2>
+      <p>Inspect read-only JSON output for doctors and BMI calculations.</p>
+    </a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,12 +1,19 @@
 {
   "name": "wt2-14-adiyat",
-  "version": "1.0.0",
-  "description": "Web Technologies 2 - Assignment 1: Clinic Appointments BMI Calculator (Variant 14)",
+  "version": "2.0.0",
+  "description": "Web Technologies 2 - Assignment 2 (Variant 14: Clinic Appointments)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test"
   },
-  "dependencies": {}
+  "author": "Adiyat Smagul (251597)",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0"
+  }
 }

@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <h1><%= doctor.fullName %></h1>
+    <div class="btn-row">
+      <a class="btn" href="/doctors/<%= doctor.id %>/edit">Edit</a>
+      <form method="POST" action="/doctors/<%= doctor.id %>/delete" class="inline-form" data-confirm="Delete doctor <%= doctor.fullName %>?">
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (flash) { %>
+    <div class="alert alert-success"><%= flash %></div>
+  <% } %>
+
+  <dl class="detail-list">
+    <dt>ID</dt>
+    <dd><%= doctor.id %></dd>
+    <dt>Specialty</dt>
+    <dd><span class="badge"><%= doctor.specialty %></span></dd>
+    <dt>Experience</dt>
+    <dd><%= doctor.experienceYears %> years</dd>
+    <dt>Room</dt>
+    <dd><%= doctor.room %></dd>
+    <dt>Working Days</dt>
+    <dd><%= doctor.workingDays.join(', ') %></dd>
+    <dt>Slot Length</dt>
+    <dd><%= doctor.slotMinutes %> minutes</dd>
+    <dt>Created At</dt>
+    <dd><%= doctor.createdAt %></dd>
+    <dt>Updated At</dt>
+    <dd><%= doctor.updatedAt %></dd>
+  </dl>
+
+  <div class="btn-row">
+    <a class="btn btn-secondary" href="/doctors">Back to List</a>
+    <a class="btn btn-secondary" href="/api/doctors/<%= doctor.id %>">View JSON</a>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
