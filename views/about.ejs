@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <h1>About This Project</h1>
+  <dl class="detail-list">
+    <dt>Student</dt>
+    <dd><%= studentName %></dd>
+    <dt>Student ID</dt>
+    <dd><%= studentId %></dd>
+    <dt>Variant</dt>
+    <dd><%= variantTitle %></dd>
+    <dt>Main Resource</dt>
+    <dd>Doctor (fullName, specialty, experienceYears, room, workingDays, slotMinutes)</dd>
+    <dt>Business Rule</dt>
+    <dd>Each consultation room can be assigned to only one doctor (409 Conflict on duplicate room).</dd>
+  </dl>
+  <p><a class="btn btn-secondary" href="/doctors">Go to Doctors</a></p>
+</section>
+
+<%- include('partials/footer') %>

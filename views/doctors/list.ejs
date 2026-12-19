@@ -1,0 +1,125 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h1>Doctors (<%= total %>)</h1>
+      <p class="subtitle">Search by name, room, or specialty, filter, and sort records.</p>
+    </div>
+    <a class="btn" href="/doctors/new">+ Add Doctor</a>
+  </div>
+
+  <% if (flash) { %>
+    <div class="alert alert-success"><%= flash %></div>
+  <% } %>
+
+  <form method="GET" action="/doctors" class="filter-bar">
+    <div class="field">
+      <label for="q">Search</label>
+      <input type="text" id="q" name="q" value="<%= filters.q %>" placeholder="Name or room...">
+    </div>
+
+    <div class="field">
+      <label for="specialty">Specialty</label>
+      <select id="specialty" name="specialty">
+        <option value="">All specialties</option>
+        <% for (const spec of specialties) { %>
+          <option value="<%= spec %>" <%= filters.specialty === spec ? 'selected' : '' %>><%= spec %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="createdAt" <%= filters.sort === 'createdAt' ? 'selected' : '' %>>Created date</option>
+        <option value="fullName" <%= filters.sort === 'fullName' ? 'selected' : '' %>>Full name</option>
+        <option value="experienceYears" <%= filters.sort === 'experienceYears' ? 'selected' : '' %>>Experience</option>
+        <option value="slotMinutes" <%= filters.sort === 'slotMinutes' ? 'selected' : '' %>>Slot length</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="order">Order</label>
+      <select id="order" name="order">
+        <option value="desc" <%= filters.order === 'desc' ? 'selected' : '' %>>Descending</option>
+        <option value="asc" <%= filters.order === 'asc' ? 'selected' : '' %>>Ascending</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn">Apply</button>
+      <a href="/doctors" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+
+  <% if (doctors.length === 0) { %>
+    <p class="empty-state">No doctors match your current filters.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Specialty</th>
+            <th>Room</th>
+            <th>Experience</th>
+            <th>Slot</th>
+            <th>Working Days</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const doc of doctors) { %>
+            <tr>
+              <td><a href="/doctors/<%= doc.id %>"><%= doc.fullName %></a></td>
+              <td><span class="badge"><%= doc.specialty %></span></td>
+              <td><%= doc.room %></td>
+              <td><%= doc.experienceYears %> yrs</td>
+              <td><%= doc.slotMinutes %> min</td>
+              <td><%= doc.workingDays.join(', ') %></td>
+              <td class="actions-cell">
+                <a href="/doctors/<%= doc.id %>/edit">Edit</a>
+                <form method="POST" action="/doctors/<%= doc.id %>/delete" class="inline-form" data-confirm="Delete doctor <%= doc.fullName %>?">
+                  <button type="submit" class="link-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+  <% if (pagination && pagination.totalPages > 1) { %>
+    <%
+      function buildPageUrl(targetPage) {
+        const params = new URLSearchParams();
+        if (filters.q) params.set('q', filters.q);
+        if (filters.specialty) params.set('specialty', filters.specialty);
+        params.set('sort', filters.sort);
+        params.set('order', filters.order);
+        params.set('limit', String(pagination.limit));
+        params.set('page', String(targetPage));
+        return '/doctors?' + params.toString();
+      }
+    %>
+    <div class="pagination">
+      <% if (pagination.hasPrev) { %>
+        <a class="btn btn-secondary" href="<%= buildPageUrl(pagination.page - 1) %>">Previous</a>
+      <% } else { %>
+        <span class="btn btn-disabled">Previous</span>
+      <% } %>
+
+      <span class="page-info">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+
+      <% if (pagination.hasNext) { %>
+        <a class="btn btn-secondary" href="<%= buildPageUrl(pagination.page + 1) %>">Next</a>
+      <% } else { %>
+        <span class="btn btn-disabled">Next</span>
+      <% } %>
+    </div>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>
