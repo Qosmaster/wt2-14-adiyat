@@ -1,72 +1,84 @@
-# WT2 — Assignment 1: Clinic Appointments (BMI Calculator)
+# Clinic Appointments — Assignment 2 (Express 5 + MVC)
 
-- **Student:** Adiyat Smagul
-- **Student ID:** 251597
-- **Variant:** 14 — Clinic Appointments
-- **Course:** Web Technologies 2 (Back End), WT (B) 1208
+**Student:** Adiyat Smagul  
+**Student ID:** 251597  
+**Variant:** 14 — Clinic Appointments  
+**Main Resource:** Doctor (`fullName`, `specialty`, `experienceYears`, `room`, `workingDays`, `slotMinutes`)
 
-## How to Install and Run
+## How to Run
 
-1. Make sure **Node.js 24.x LTS** (or Node.js 20+) is installed.
-2. Clone the repository and open the folder:
-   ```bash
-   git clone <repository-url>
-   cd wt2-14-adiyat
-   ```
-3. Run `npm install` (no third-party runtime dependencies are used in Assignment 1).
-4. Run unit tests:
-   ```bash
-   npm test
-   ```
-5. Start the server:
-   ```bash
-   npm start
-   ```
-   For development with auto-restart on file save:
-   ```bash
-   npm run dev
-   ```
-6. Open `http://localhost:3000` in your browser.
+```bash
+npm install
+npm start
+```
 
-## Environment Variables
+Development mode with auto-reload:
 
-See `.env.example`:
+```bash
+npm run dev
+```
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `PORT` | `3000` | Port on which the HTTP server listens |
+Run all tests (A1 calculator tests + A2 API & validator tests):
 
-## Endpoints
+```bash
+npm test
+```
 
-| Method | Path | Input | Success | Errors |
+Open `http://localhost:3000`.
+
+## Architecture
+
+* `app.js` / `server.js` — Express app configuration separated from `app.listen()`.
+* `routes/` — Express routers mounted by prefix (`/`, `/doctors`, `/calculator`, `/api`).
+* `controllers/` — Handles `req`/`res`, shared between EJS pages and JSON API endpoints.
+* `services/` — Domain logic, filtering, sorting, pagination, and business rules (no `req`/`res` or HTTP status codes).
+* `models/` — Async JSON file persistence in `data/doctors.json` using `fs/promises` and a write queue.
+* `middlewares/` — Custom `logger`, reusable `validate(schema)` factory, `loadDoctor`, `notFound`, and central `errorHandler`.
+* `views/` — EJS templates with shared `header.ejs` and `footer.ejs` partials.
+* `lib/calculator.js` — A1 pure BMI calculator (unchanged).
+
+## Business Rule
+
+**Unique Consultation Room (`409 Conflict`):** Each clinic consultation room can only be assigned to one doctor at a time (checked case-insensitively in `services/doctors.service.js`). Creating or updating a doctor with a room already assigned to another doctor throws a domain `CONFLICT` error, which the error handler converts to HTTP `409` (re-rendering the form with the error message and entered values).
+
+## Pages (EJS)
+
+| Method | Path | Purpose | Success | Errors |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/` | — | `200` HTML form | — |
-| `GET` | `/style.css` | — | `200` CSS stylesheet | — |
-| `GET` | `/about` | — | `200` HTML student & variant info | — |
-| `POST` | `/calculate` | Form body (`weight`, `height`, `age`) | `200` HTML result + last 10 history | `400` HTML with errors & kept values; `413` if body > 10 KB |
-| `GET` | `/api/calculate` | Query (`?weight=&height=&age=`) | `200` JSON calculation result | `400` JSON `ValidationError` |
-| `GET` | `/api/history` | Query (`?limit=1..100`, default `20`) | `200` JSON array (newest first) | `400` invalid limit |
-| `DELETE` | `/api/history` | — | `204` empty body | — |
-| `GET` | `/api/history.csv` | — | `200` CSV download (`history.csv`) | — |
-| Any | Unknown path | — | — | `404` HTML (or JSON for `/api/*`) |
-| Wrong method | Known path | — | — | `405` with `Allow` header |
+| GET | `/` | Home page with links | 200 | — |
+| GET | `/doctors` | List with search (`?q=`), filter (`?specialty=`), sort (`?sort=&order=`), pagination (`?page=&limit=`) | 200 | 400 |
+| GET | `/doctors/new` | Empty create form | 200 | — |
+| POST | `/doctors` | Create doctor | 303 redirect to `/doctors/:id` | 400, 409 |
+| GET | `/doctors/:id` | Doctor details | 200 | 404 |
+| GET | `/doctors/:id/edit` | Filled edit form | 200 | 404 |
+| POST | `/doctors/:id` | Update doctor | 303 redirect to `/doctors/:id` | 400, 404, 409 |
+| POST | `/doctors/:id/delete` | Delete doctor (with confirmation) | 303 redirect to `/doctors` | 404 |
+| GET/POST | `/calculator` | A1 BMI calculator as EJS view | 200 | 400 |
+| GET | `/about` | Student name, ID, variant, domain | 200 | — |
 
-## Decisions
+## JSON API Endpoints
 
-1. **Zero external dependencies:** Built exclusively with Node.js core modules (`node:http`, `node:fs/promises`, `node:crypto`, `node:test`) to master raw request streaming, status codes, headers, and routing before adopting Express in Assignment 2.
-2. **Pure calculation module:** Isolated `calculateBmi` in `lib/calculator.js` without any HTTP or file I/O so it is deterministic, easy to test with `node:test`, and directly reusable in later assignments.
-3. **Concurrent write safety:** Used a promise chain queue in `lib/storage.js` with `fs/promises` so simultaneous POST/API requests append to `data/history.json` sequentially without blocking the event loop or losing records.
-4. **Centralized Map-based routing:** Stored all routes in a `Map` (`"METHOD /path" -> handler`) in `server.js`, allowing `404 Not Found` and `405 Method Not Allowed` (with the `Allow` header) to be resolved cleanly in one place.
+| Method | Path | Purpose | Success | Errors |
+| :--- | :--- | :--- | :--- | :--- |
+| GET | `/api/doctors` | JSON array supporting `q`, `specialty`, `sort`, `order` | 200 | 400 |
+| GET | `/api/doctors/:id` | Single doctor JSON object | 200 | 404 |
+| GET | `/api/calculate` | A1 BMI calculator JSON result | 200 | 400 |
+
+## Bonus Features
+
+1. **Pagination** on `/doctors` (`?page=&limit=`) with Previous/Next links preserving active search, filter, and sort parameters.
+2. **Automated tests** (`tests/api.test.js`) using `node:test` and `supertest` (devDependency) covering JSON endpoints and the validator middleware.
 
 ## Screenshots
 
-Place your screenshots in the `screenshots/` folder and verify they render below:
+1. List with filters: `screenshots/01_list_filters.png`
+2. Form with validation errors: `screenshots/02_form_errors.png`
+3. Doctor details: `screenshots/03_details.png`
+4. 404 page: `screenshots/04_not_found.png`
+5. XSS `<script>` test: `screenshots/05_xss_test.png`
 
-1. **Main Form (`GET /`)**  
-   ![Form](screenshots/01_form.png)
-2. **Calculation Result (`POST /calculate`)**  
-   ![Result](screenshots/02_result.png)
-3. **Validation Error (`400 Bad Request`)**  
-   ![Validation Error](screenshots/03_error_400.png)
-4. **Postman JSON API (`GET /api/calculate`)**  
-   ![Postman](screenshots/04_postman_api.png)
+![List with filters](screenshots/01_list_filters.png)
+![Form with validation errors](screenshots/02_form_errors.png)
+![Doctor details](screenshots/03_details.png)
+![404 page](screenshots/04_not_found.png)
+![XSS test](screenshots/05_xss_test.png)
