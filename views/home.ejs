@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-eyebrow">Variant 14 &middot; Clinic Management Platform</span>
+    <h1>Smart Clinic Appointments &amp; Doctor Directory</h1>
+    <p class="hero-subtitle">
+      Backed by PostgreSQL relational tables, ACID booking transactions, aggregate reports, and cached openFDA medication reference data.
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="/doctors">Browse Doctors</a>
+      <a class="btn btn-outline-light" href="/reports">View Reports</a>
+      <a class="btn btn-outline-light" href="/prescriptions">Lookup Medication</a>
+    </div>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Clinic overview statistics">
+  <div class="stat-card">
+    <span class="stat-label">Registered Doctors</span>
+    <strong class="stat-value"><%= stats.doctorsCount %></strong>
+    <span class="stat-note">Across <%= stats.specialtiesCount %> specialties</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Patients</span>
+    <strong class="stat-value"><%= stats.patientsCount %></strong>
+    <span class="stat-note">Unique email registry</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Scheduled Visits</span>
+    <strong class="stat-value"><%= stats.scheduledCount %></strong>
+    <span class="stat-note">Protected by slot uniqueness</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Database Engine</span>
+    <strong class="stat-value stat-value-sm">PostgreSQL</strong>
+    <span class="stat-note">3 core tables + api_cache</span>
+  </div>
+</section>
+
+<section class="grid-links">
+  <a class="link-card" href="/doctors">
+    <div class="link-card-tag">CRUD + JOIN</div>
+    <h2>Doctors Directory</h2>
+    <p>Search, filter by specialty, sort, paginate, inspect linked appointments, and book new visits atomically.</p>
+  </a>
+  <a class="link-card" href="/reports">
+    <div class="link-card-tag">SQL GROUP BY</div>
+    <h2>Appointment Reports</h2>
+    <p>Filter by date range and inspect total, scheduled, completed, and cancelled visits per doctor.</p>
+  </a>
+  <a class="link-card" href="/prescriptions">
+    <div class="link-card-tag">openFDA API</div>
+    <h2>Medication Lookup</h2>
+    <p>Query FDA drug label summaries server-side with timeout protection and persistent PostgreSQL caching.</p>
+  </a>
+  <a class="link-card" href="/calculator">
+    <div class="link-card-tag">A1 Feature</div>
+    <h2>BMI Calculator</h2>
+    <p>Compute Body Mass Index, WHO classification, and healthy weight range for clinic patients.</p>
+  </a>
+</section>
+
+<%- include('partials/footer') %>

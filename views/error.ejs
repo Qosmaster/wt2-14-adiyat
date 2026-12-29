@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+
+<section class="card card-narrow error-card">
+  <span class="error-code"><%= status %></span>
+  <h1>Error <%= status %></h1>
+  <p class="subtitle"><%= message %></p>
+  <div class="btn-row">
+    <a class="btn" href="/doctors">Back to Doctors</a>
+    <a class="btn btn-secondary" href="/">Go Home</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

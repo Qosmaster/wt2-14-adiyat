@@ -1,0 +1,168 @@
+<%- include('../partials/header') %>
+
+<% if (flash) { %>
+  <div class="alert alert-success"><%= flash %></div>
+<% } %>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="card">
+      <div class="page-head">
+        <div>
+          <span class="badge badge-spec-<%= doctor.specialty %>"><%= doctor.specialty %></span>
+          <h1 class="detail-title"><%= doctor.fullName %></h1>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-secondary" href="/doctors/<%= doctor.id %>/edit">Edit</a>
+          <form method="POST" action="/doctors/<%= doctor.id %>/delete" class="inline-form" data-confirm="Delete doctor <%= doctor.fullName %>? Doctors with appointments are protected by ON DELETE RESTRICT.">
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </form>
+        </div>
+      </div>
+
+      <dl class="detail-list">
+        <dt>Doctor ID</dt>
+        <dd><code><%= doctor.id %></code></dd>
+        <dt>Room</dt>
+        <dd><span class="room-chip">Room <%= doctor.room %></span></dd>
+        <dt>Experience</dt>
+        <dd><%= doctor.experienceYears %> years</dd>
+        <dt>Slot Length</dt>
+        <dd><%= doctor.slotMinutes %> minutes</dd>
+        <dt>Working Days</dt>
+        <dd>
+          <div class="chip-row">
+            <% for (const d of doctor.workingDays) { %>
+              <span class="day-chip"><%= d.toUpperCase() %></span>
+            <% } %>
+          </div>
+        </dd>
+        <dt>Total Appointments</dt>
+        <dd><strong><%= doctor.totalAppointments %></strong></dd>
+        <dt>Created At</dt>
+        <dd><%= doctor.createdAt %></dd>
+        <dt>Updated At</dt>
+        <dd><%= doctor.updatedAt %></dd>
+      </dl>
+
+      <div class="btn-row">
+        <a class="btn btn-secondary" href="/doctors">&larr; Back to List</a>
+        <a class="btn btn-secondary" href="/api/doctors/<%= doctor.id %>">JSON (with JOIN)</a>
+        <a class="btn btn-secondary" href="/doctors/<%= doctor.id %>?include=external">Load FDA Reference Drug</a>
+      </div>
+    </section>
+
+    <section class="card section-gap">
+      <div class="page-head">
+        <div>
+          <h2>Appointments (<%= doctor.appointments ? doctor.appointments.length : 0 %>)</h2>
+          <p class="subtitle">Fetched with a single SQL <code>LEFT JOIN</code> query (no N+1).</p>
+        </div>
+      </div>
+
+      <% if (!doctor.appointments || doctor.appointments.length === 0) { %>
+        <p class="empty-state">No appointments booked for this doctor yet.</p>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date / Time (UTC)</th>
+                <th>Patient</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% for (const appt of doctor.appointments) { %>
+                <tr>
+                  <td><%= appt.startsAt.replace('T', ' ').slice(0, 16) %></td>
+                  <td>
+                    <strong><%= appt.patientName %></strong><br>
+                    <span class="muted-small"><%= appt.patientEmail %></span>
+                  </td>
+                  <td><span class="badge badge-status-<%= appt.status %>"><%= appt.status %></span></td>
+                  <td><%= appt.notes || '—' %></td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <aside class="detail-side">
+    <section class="card">
+      <h2>Book Appointment</h2>
+      <p class="subtitle">Runs an ACID transaction (locks doctor row, inserts visit, increments counter).</p>
+
+      <form method="POST" action="/doctors/<%= doctor.id %>/appointments" class="form-stack">
+        <div class="field">
+          <label for="patientId">Existing Patient</label>
+          <select id="patientId" name="patientId">
+            <option value="">-- Or register new patient below --</option>
+            <% for (const p of patients) { %>
+              <option value="<%= p.id %>"><%= p.fullName %> (<%= p.email %>)</option>
+            <% } %>
+          </select>
+        </div>
+
+        <details class="new-patient-box">
+          <summary>+ Register new patient in same transaction</summary>
+          <div class="form-stack nested-fields">
+            <div class="field">
+              <label for="patientName">Patient Name</label>
+              <input type="text" id="patientName" name="patientName" minlength="2" maxlength="120" placeholder="e.g. Aliya Nur">
+            </div>
+            <div class="field">
+              <label for="patientEmail">Patient Email</label>
+              <input type="text" id="patientEmail" name="patientEmail" placeholder="aliya@example.com">
+            </div>
+            <div class="field">
+              <label for="patientPhone">Patient Phone</label>
+              <input type="text" id="patientPhone" name="patientPhone" placeholder="+77010001122">
+            </div>
+          </div>
+        </details>
+
+        <div class="field">
+          <label for="startsAt">Date &amp; Time (UTC)</label>
+          <input type="datetime-local" id="startsAt" name="startsAt" required>
+          <span class="help-text">Must match: <%= doctor.workingDays.join(', ').toUpperCase() %></span>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="Reason for visit..."></textarea>
+        </div>
+
+        <button type="submit" class="btn">Confirm Booking</button>
+      </form>
+    </section>
+
+    <% if (externalInfo) { %>
+      <section class="card section-gap">
+        <div class="card-head-inline">
+          <h2>openFDA Reference</h2>
+          <% if (externalInfo.cached) { %>
+            <span class="badge badge-status-completed">Cache HIT</span>
+          <% } else if (!externalInfo.unavailable) { %>
+            <span class="badge badge-status-scheduled">LIVE</span>
+          <% } %>
+        </div>
+
+        <% if (externalInfo.unavailable) { %>
+          <p class="empty-state"><%= externalInfo.message %></p>
+        <% } else { %>
+          <p><strong><%= externalInfo.data.brandName %></strong> (<%= externalInfo.data.genericName %>)</p>
+          <p class="muted-small"><strong>Purpose:</strong> <%= externalInfo.data.purpose %></p>
+          <p class="muted-small"><strong>Warnings:</strong> <%= externalInfo.data.warnings %></p>
+          <a class="action-link" href="/prescriptions?q=<%= encodeURIComponent(externalInfo.referenceDrug) %>">Open full drug card &rarr;</a>
+        <% } %>
+      </section>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('../partials/footer') %>

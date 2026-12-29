@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Clinic Appointments</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span>Clinic Care</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Home</a>
+        <a href="/doctors" class="<%= currentPath.startsWith('/doctors') && currentPath !== '/doctors/new' ? 'active' : '' %>">Doctors</a>
+        <a href="/reports" class="<%= currentPath.startsWith('/reports') ? 'active' : '' %>">Reports</a>
+        <a href="/prescriptions" class="<%= currentPath.startsWith('/prescriptions') ? 'active' : '' %>">Drugs</a>
+        <a href="/calculator" class="<%= currentPath.startsWith('/calculator') ? 'active' : '' %>">BMI</a>
+        <a href="/about" class="<%= currentPath === '/about' ? 'active' : '' %>">About</a>
+        <a href="/doctors/new" class="nav-cta">+ Add Doctor</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
