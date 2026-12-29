@@ -1,0 +1,970 @@
+{
+  "info": {
+    "name": "Variant 14 - Clinic Appointments (A3)",
+    "description": "Complete positive and negative test suite for Assignment 3 (Adiyat Smagul, ID: 251597).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "doctorId",
+      "value": ""
+    },
+    {
+      "key": "deletableDoctorId",
+      "value": ""
+    },
+    {
+      "key": "testRoom",
+      "value": "701"
+    },
+    {
+      "key": "tempRoom",
+      "value": "702"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Positive Flows (R5 CRUD, Transaction, Report, External API)",
+      "item": [
+        {
+          "name": "GET /api/doctors (list with filter, sort, pagination)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has data array and meta object', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.have.keys('page', 'limit', 'total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors?specialty=therapist&sort=experienceYears&order=asc&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "therapist"
+                },
+                {
+                  "key": "sort",
+                  "value": "experienceYears"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Returns paginated doctors matching filters with { data, meta } envelope."
+          }
+        },
+        {
+          "name": "POST /api/doctors (create & save doctorId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Has Location header', () => pm.response.to.have.header('Location'));",
+                  "pm.test('Returns created doctor and saves doctorId', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('id');",
+                  "  pm.expect(json.fullName).to.eql('Dr. Postman Test');",
+                  "  pm.collectionVariables.set('doctorId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Creates a doctor and saves its UUID into {{doctorId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dr. Postman Test\",\n  \"specialty\": \"therapist\",\n  \"experienceYears\": 8,\n  \"room\": \"701\",\n  \"workingDays\": [\n    \"mon\",\n    \"wed\",\n    \"fri\"\n  ],\n  \"slotMinutes\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/doctors/:id (JOIN with appointments)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains appointments array', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.eql(pm.environment.get('seededDoctorId'));",
+                  "  pm.expect(json.appointments).to.be.an('array');",
+                  "  pm.expect(json.appointments.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{seededDoctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{seededDoctorId}}"
+              ]
+            },
+            "description": "Returns a doctor along with related appointments fetched in ONE LEFT JOIN query."
+          }
+        },
+        {
+          "name": "GET /api/doctors/:id?include=external (enrichment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains external enrichment object', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('external');",
+                  "  pm.expect(json.external).to.have.property('referenceDrug');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{seededDoctorId}}?include=external",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{seededDoctorId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "external"
+                }
+              ]
+            },
+            "description": "Returns doctor enriched with openFDA reference drug data for their specialty."
+          }
+        },
+        {
+          "name": "PUT /api/doctors/:id (update created doctor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated fields persisted', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.experienceYears).to.eql(9);",
+                  "  pm.expect(json.slotMinutes).to.eql(25);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{doctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{doctorId}}"
+              ]
+            },
+            "description": "Updates all editable fields of the doctor saved in {{doctorId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dr. Postman Updated\",\n  \"specialty\": \"therapist\",\n  \"experienceYears\": 9,\n  \"room\": \"701\",\n  \"workingDays\": [\n    \"mon\",\n    \"wed\",\n    \"fri\"\n  ],\n  \"slotMinutes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/doctors/:id/appointments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns array of appointments', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an('array');",
+                  "  pm.expect(json.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{seededDoctorId}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{seededDoctorId}}",
+                "appointments"
+              ]
+            },
+            "description": "Returns appointments array for the doctor (supports ?status= filter)."
+          }
+        },
+        {
+          "name": "POST /api/doctors/:id/appointments (ACID transaction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Returns created scheduled appointment', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('id');",
+                  "  pm.expect(json.status).to.eql('scheduled');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{doctorId}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{doctorId}}",
+                "appointments"
+              ]
+            },
+            "description": "Books an appointment in a transaction (FOR UPDATE lock + insert appointment + increment doctors.total_appointments).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{seededPatientId}}\",\n  \"startsAt\": \"2027-01-06T11:00:00Z\",\n  \"notes\": \"Booked via Postman transaction test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/reports/doctor-appointments (JOIN + GROUP BY)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contains report rows and totals', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.report).to.eql('doctor-appointments');",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.totals).to.have.property('totalAppointments');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/doctor-appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "doctor-appointments"
+              ]
+            },
+            "description": "Returns aggregated appointment statistics per doctor using LEFT JOIN and GROUP BY."
+          }
+        },
+        {
+          "name": "GET /api/external/drugs?q=ibuprofen (live or cache)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns cleaned drug fields', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('cached');",
+                  "  pm.expect(json.data).to.have.property('brandName');",
+                  "  pm.expect(json.data).to.have.property('hasWarningAlert');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/drugs?q=ibuprofen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "drugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ibuprofen"
+                }
+              ]
+            },
+            "description": "Calls openFDA Drug Label API via backend and caches the cleaned result in PostgreSQL api_cache."
+          }
+        },
+        {
+          "name": "GET /api/external/drugs?q=ibuprofen (cache hit verification)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Served from cache', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.cached).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/drugs?q=ibuprofen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "drugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ibuprofen"
+                }
+              ]
+            },
+            "description": "Second call should hit PostgreSQL api_cache and return cached: true."
+          }
+        },
+        {
+          "name": "GET /api/calculate (A1 BMI calculator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns BMI 22.9 normal', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.result.bmi).to.eql(22.9);",
+                  "  pm.expect(json.result.category).to.eql('normal');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/calculate?weight=70&height=175&age=22",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "calculate"
+              ],
+              "query": [
+                {
+                  "key": "weight",
+                  "value": "70"
+                },
+                {
+                  "key": "height",
+                  "value": "175"
+                },
+                {
+                  "key": "age",
+                  "value": "22"
+                }
+              ]
+            },
+            "description": "Verifies A1 BMI calculator stays working."
+          }
+        },
+        {
+          "name": "POST /api/doctors (create throwaway for DELETE 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Save deletableDoctorId', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('deletableDoctorId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Creates a doctor with zero appointments so DELETE succeeds with 204.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dr. Temporary Delete\",\n  \"specialty\": \"dentist\",\n  \"experienceYears\": 3,\n  \"room\": \"702\",\n  \"workingDays\": [\n    \"tue\",\n    \"thu\"\n  ],\n  \"slotMinutes\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/doctors/:id (204 No Content)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Body is empty', () => pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{deletableDoctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{deletableDoctorId}}"
+              ]
+            },
+            "description": "Deletes a doctor with no related appointments."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Negative Tests (400, 404, 409)",
+      "item": [
+        {
+          "name": "400 Validation Error (POST /api/doctors)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns ValidationError with errors object', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ValidationError');",
+                  "  pm.expect(json.errors).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Triggers validate(doctorSchema) returning 400 with field error messages.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"A\",\n  \"specialty\": \"wizard\",\n  \"experienceYears\": -5,\n  \"room\": \"\",\n  \"workingDays\": [],\n  \"slotMinutes\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 Bad UUID (GET /api/doctors/not-a-uuid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns clean ValidationError', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ValidationError');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/not-a-uuid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "not-a-uuid"
+              ]
+            },
+            "description": "Triggers PostgreSQL 22P02 mapped to 400 Bad Request without leaking raw SQL errors."
+          }
+        },
+        {
+          "name": "404 Not Found (GET missing UUID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Returns NotFound JSON', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('NotFound');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            },
+            "description": "Valid UUID format that does not exist in PostgreSQL returns 404."
+          }
+        },
+        {
+          "name": "409 Duplicate Room (POST /api/doctors)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Returns Conflict JSON', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('Conflict');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "Room 101 is already assigned to seeded Dr. Adiyat Smagul.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Dr. Duplicate Room\",\n  \"specialty\": \"therapist\",\n  \"experienceYears\": 4,\n  \"room\": \"101\",\n  \"workingDays\": [\n    \"mon\"\n  ],\n  \"slotMinutes\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Delete Referenced Doctor (ON DELETE RESTRICT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Returns Conflict JSON', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('Conflict');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{seededDoctorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{seededDoctorId}}"
+              ]
+            },
+            "description": "PostgreSQL 23503 foreign key violation mapped to 409 Conflict."
+          }
+        },
+        {
+          "name": "409 Duplicate Appointment Slot (transaction ROLLBACK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Returns Conflict JSON', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('Conflict');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/doctors/{{seededDoctorId}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "doctors",
+                "{{seededDoctorId}}",
+                "appointments"
+              ]
+            },
+            "description": "Slot 2026-12-30T09:00:00Z is already booked. Transaction rolls back and doctors.total_appointments stays unchanged.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{seededPatientId}}\",\n  \"startsAt\": \"2026-12-30T09:00:00Z\",\n  \"notes\": \"Should fail with 409 duplicate slot\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 Invalid External API Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Returns ValidationError', () => {",
+                  "  pm.expect(pm.response.json().error).to.eql('ValidationError');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/drugs?q=x",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "drugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "x"
+                }
+              ]
+            },
+            "description": "Rejected before calling openFDA."
+          }
+        },
+        {
+          "name": "404 External Drug Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Returns NotFound', () => {",
+                  "  pm.expect(pm.response.json().error).to.eql('NotFound');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/drugs?q=zzzznotarealdrug999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "drugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzzznotarealdrug999"
+                }
+              ]
+            },
+            "description": "openFDA returns 404, mapped to clean 404 JSON."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Manual Upstream Failure Test (502 / 504)",
+      "item": [
+        {
+          "name": "502/504 Upstream Failure (wrong OPENFDA_BASE_URL in .env)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 502 or 504', () => {",
+                  "  pm.expect([502, 504]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Returns BadGateway or GatewayTimeout error JSON', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(['BadGateway', 'GatewayTimeout']).to.include(json.error);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/external/drugs?q=uncached-failure-check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "external",
+                "drugs"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "uncached-failure-check"
+                }
+              ]
+            },
+            "description": "To verify: set OPENFDA_BASE_URL=http://10.255.255.1 (for 504 timeout) or https://invalid.local.test (for 502) in .env, restart server, and run this request."
+          }
+        }
+      ]
+    }
+  ]
+}

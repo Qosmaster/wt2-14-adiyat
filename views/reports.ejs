@@ -1,0 +1,89 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h1>Doctor Appointments Report</h1>
+      <p class="subtitle">Aggregated directly in PostgreSQL using <code>LEFT JOIN</code>, <code>GROUP BY</code>, <code>COUNT</code>, and <code>AVG</code>.</p>
+    </div>
+    <a class="btn btn-secondary" href="/api/reports/doctor-appointments<%= (filters.from || filters.to) ? '?from=' + encodeURIComponent(filters.from) + '&to=' + encodeURIComponent(filters.to) : '' %>">View JSON</a>
+  </div>
+
+  <form method="GET" action="/reports" class="filter-bar">
+    <div class="field">
+      <label for="from">From Date</label>
+      <input type="date" id="from" name="from" value="<%= filters.from %>">
+    </div>
+    <div class="field">
+      <label for="to">To Date</label>
+      <input type="date" id="to" name="to" value="<%= filters.to %>">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn">Filter Report</button>
+      <a href="/reports" class="btn btn-secondary">All Time</a>
+    </div>
+  </form>
+
+  <div class="stats-grid stats-compact">
+    <div class="stat-card">
+      <span class="stat-label">Total Visits</span>
+      <strong class="stat-value"><%= totals.totalAppointments %></strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Scheduled</span>
+      <strong class="stat-value"><%= totals.scheduledCount %></strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Completed</span>
+      <strong class="stat-value"><%= totals.completedCount %></strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Cancelled</span>
+      <strong class="stat-value"><%= totals.cancelledCount %></strong>
+    </div>
+  </div>
+
+  <%
+    const maxTotal = rows.reduce((max, r) => Math.max(max, r.totalAppointments), 1);
+  %>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Doctor</th>
+          <th>Specialty</th>
+          <th>Room</th>
+          <th>Total</th>
+          <th>Scheduled</th>
+          <th>Completed</th>
+          <th>Cancelled</th>
+          <th>Unique Patients</th>
+          <th>Workload</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const row of rows) { %>
+          <% const widthPct = Math.round((row.totalAppointments / maxTotal) * 100); %>
+          <tr>
+            <td><a class="doctor-link" href="/doctors/<%= row.doctorId %>"><%= row.fullName %></a></td>
+            <td><span class="badge badge-spec-<%= row.specialty %>"><%= row.specialty %></span></td>
+            <td><span class="room-chip"><%= row.room %></span></td>
+            <td><strong><%= row.totalAppointments %></strong></td>
+            <td><%= row.scheduledCount %></td>
+            <td><%= row.completedCount %></td>
+            <td><%= row.cancelledCount %></td>
+            <td><%= row.uniquePatients %></td>
+            <td class="bar-cell">
+              <div class="bar-track">
+                <div class="bar-fill" style="width: <%= widthPct %>%"></div>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

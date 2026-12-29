@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h1>About This Project</h1>
+      <p class="subtitle">Assignment 3: PostgreSQL database integration and external API client.</p>
+    </div>
+  </div>
+
+  <dl class="detail-list">
+    <dt>Student</dt>
+    <dd><%= studentName %></dd>
+    <dt>Student ID</dt>
+    <dd><%= studentId %></dd>
+    <dt>Variant</dt>
+    <dd><%= variantTitle %></dd>
+    <dt>Database Tables</dt>
+    <dd><code>doctors</code>, <code>patients</code>, <code>appointments</code> (M:N link table), and <code>api_cache</code></dd>
+    <dt>ON DELETE Policy</dt>
+    <dd><code>RESTRICT</code> on <code>appointments.doctor_id</code> and <code>appointments.patient_id</code> to protect medical history (mapped to HTTP 409).</dd>
+    <dt>Transaction</dt>
+    <dd>Booking an appointment locks the doctor row with <code>SELECT ... FOR UPDATE</code>, optionally registers a new patient, inserts the appointment, and updates <code>doctors.total_appointments</code> atomically.</dd>
+    <dt>External API</dt>
+    <dd>openFDA Drug Label API via server-side <code>fetch</code> with timeout (<code>AbortSignal.timeout</code>) and PostgreSQL <code>api_cache</code> (TTL: 10 min).</dd>
+  </dl>
+
+  <div class="btn-row">
+    <a class="btn" href="/doctors">Go to Doctors</a>
+    <a class="btn btn-secondary" href="/api/doctors">GET /api/doctors</a>
+    <a class="btn btn-secondary" href="/api/reports/doctor-appointments">GET /api/reports/doctor-appointments</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

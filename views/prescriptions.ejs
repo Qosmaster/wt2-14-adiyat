@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <div class="page-head">
+    <div>
+      <h1>Medication Label Lookup</h1>
+      <p class="subtitle">Server-side integration with <strong>openFDA Drug Label API</strong> &mdash; cached in PostgreSQL <code>api_cache</code>.</p>
+    </div>
+    <% if (query) { %>
+      <a class="btn btn-secondary" href="/api/external/drugs?q=<%= encodeURIComponent(query) %>">View JSON</a>
+    <% } %>
+  </div>
+
+  <form method="GET" action="/prescriptions" class="filter-bar">
+    <div class="field field-wide">
+      <label for="q">Medicine Name</label>
+      <input type="text" id="q" name="q" value="<%= query %>" placeholder="e.g. ibuprofen, aspirin, acetaminophen..." required minlength="2" maxlength="80">
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn">Search FDA Labels</button>
+    </div>
+  </form>
+
+  <div class="quick-chips">
+    <span class="muted-small">Quick search:</span>
+    <% for (const sample of ['ibuprofen', 'aspirin', 'acetaminophen', 'naproxen', 'amoxicillin']) { %>
+      <a class="chip-link" href="/prescriptions?q=<%= sample %>"><%= sample %></a>
+    <% } %>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error section-gap"><%= error %></div>
+  <% } %>
+
+  <% if (result) { %>
+    <div class="drug-card section-gap">
+      <div class="page-head">
+        <div>
+          <span class="hero-eyebrow"><%= result.source %></span>
+          <h2><%= result.data.brandName %></h2>
+          <p class="muted-small">Generic: <strong><%= result.data.genericName %></strong> &middot; Manufacturer: <%= result.data.manufacturer %></p>
+        </div>
+        <div class="cache-meta">
+          <% if (result.cached) { %>
+            <span class="badge badge-status-completed">Cache HIT</span>
+          <% } else { %>
+            <span class="badge badge-status-scheduled">LIVE API</span>
+          <% } %>
+          <span class="muted-small"><%= result.responseTimeMs %> ms</span>
+        </div>
+      </div>
+
+      <% if (result.data.hasWarningAlert) { %>
+        <div class="alert alert-error">
+          <strong>Clinical Alert:</strong> Warning section mentions severe risk or overdose precautions. Verify patient contraindications.
+        </div>
+      <% } %>
+
+      <dl class="detail-list">
+        <dt>Product Type</dt>
+        <dd><%= result.data.productType %></dd>
+        <dt>Route</dt>
+        <dd><%= result.data.route %></dd>
+        <dt>Purpose / Use</dt>
+        <dd><%= result.data.purpose %></dd>
+        <dt>Dosage Summary</dt>
+        <dd><%= result.data.dosageSummary %></dd>
+        <dt>Warnings</dt>
+        <dd><%= result.data.warnings %></dd>
+        <dt>Cached At</dt>
+        <dd><%= result.cachedAt %></dd>
+      </dl>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>
